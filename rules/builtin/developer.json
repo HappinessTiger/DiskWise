@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "pack_id": "developer",
+  "rules": [
+    {
+      "id": "dev.jetbrains_old_versions",
+      "category": "developer",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "JetBrains 已淘汰旧版本缓存目录",
+          "summary": "检测到本机已升级到新版本后，残留的旧大版本 IDEA/WebStorm/PyCharm 等缓存",
+          "why_large": "每次跨大版本升级 JetBrains IDE，旧版本的索引与缓存目录不会自动删除，每个旧版本常占 3~15 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "JetBrains Obsolete Version Caches",
+          "summary": "Stale cache directories left behind by older JetBrains IDE versions after upgrading",
+          "why_large": "Major JetBrains upgrades leave old version caches untouched; each obsolete version can take 3–15 GB.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\JetBrains", "mode": "directory_self" }
+      ],
+      "analyzer": "jetbrains_old_versions",
+      "preflight": {
+        "processes": ["idea64", "webstorm64", "pycharm64", "goland64", "datagrip64", "clion64", "rider64", "phpstorm64"],
+        "hot_file_minutes": 60,
+        "require_admin": false
+      },
+      "min_display_bytes": 20971520
+    },
+    {
+      "id": "dev.vscode_caches",
+      "category": "developer",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "VS Code / Cursor 扩展安装缓存与编译缓存",
+          "summary": "CachedExtensionVSIXs / CachedData / 浏览器内核缓存（不动配置与已装插件）",
+          "why_large": "插件频繁更新留存的 .vsix 离线包和 V8 字节码缓存常达 1~4 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "VS Code / Cursor Extension & Bytecode Caches",
+          "summary": "CachedExtensionVSIXs, CachedData, and GPU/web caches (settings and extensions stay intact)",
+          "why_large": "Frequent extension updates leave old VSIX bundles and bytecode caches (1–4 GB).",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%APPDATA%\\Code\\CachedExtensionVSIXs", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Code\\CachedData", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Code\\Cache\\Cache_Data", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Code\\CachedProfilesData", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Cursor\\CachedExtensionVSIXs", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Cursor\\CachedData", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Cursor\\Cache\\Cache_Data", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["Code", "Cursor"],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "dev.vscode_orphan_extensions",
+      "category": "developer",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "VS Code 未引用废弃扩展残留目录",
+          "summary": "已校验 extensions.json，仅清理以 '.' 开头且不再被引用的残缺旧扩展目录",
+          "why_large": "扩展升级中断或卸载未删干净时，会留下以点号开头的废弃副本目录。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "VS Code Orphaned Extension Leftovers",
+          "summary": "Dot-prefixed leftover folders verified unreferenced in extensions.json",
+          "why_large": "Interrupted extension updates leave hidden dot-prefixed copies behind.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\.vscode\\extensions", "mode": "directory_self" }
+      ],
+      "analyzer": "vscode_orphan_extensions",
+      "preflight": {
+        "processes": ["Code"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "dev.jetbrains_active_cache",
+      "category": "developer",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "JetBrains 当前版本索引与系统缓存",
+          "summary": "当前在用 IDEA/WebStorm/PyCharm 等的 index / caches / log / jcef_cache",
+          "why_large": "多项目开发时索引与内置浏览器缓存很容易膨胀到 5~25 GB。",
+          "side_effect": "清理后下次打开项目需要重新构建代码索引（约 1~2 分钟），配置、插件和项目代码完全不受影响。请先关闭对应 IDE。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "JetBrains Active IDE Indexes & Caches",
+          "summary": "index / caches / log / jcef_cache of currently installed JetBrains IDEs",
+          "why_large": "Indexes and JCEF caches across multiple repos often grow to 5–25 GB.",
+          "side_effect": "Reopening projects will rebuild code indexes (1–2 min). Settings, plugins, and code are untouched. Close IDEs first.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\JetBrains\\*\\caches", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\JetBrains\\*\\index", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\JetBrains\\*\\log", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\JetBrains\\*\\jcef_cache", "mode": "glob_dirs" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["idea64", "webstorm64", "pycharm64", "goland64", "datagrip64", "clion64", "rider64", "phpstorm64"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 20971520
+    },
+    {
+      "id": "dev.node_pkg_cache",
+      "category": "developer",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Node.js 包管理器缓存 (npm / pnpm / yarn)",
+          "summary": "前端依赖包的本地下载缓存与全局 Store",
+          "why_large": "长期做前端项目会在 C 盘沉淀 5~30 GB 的历史版本依赖包。",
+          "side_effect": "清理后下次执行 npm/pnpm install 时需重新从网络下载依赖，不影响已有项目的 node_modules。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Node.js Package Manager Caches (npm / pnpm / yarn)",
+          "summary": "Local package download caches and global stores for JS/TS projects",
+          "why_large": "Active frontend development accumulates 5–30 GB of cached packages on C:.",
+          "side_effect": "Future installs will re-download needed packages; existing node_modules are unaffected.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\npm-cache", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\npm-cache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\pnpm-cache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\pnpm\\store", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\Yarn\\Cache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["node"],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 20971520
+    },
+    {
+      "id": "dev.python_pkg_cache",
+      "category": "developer",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Python 包管理器缓存 (pip / uv / conda)",
+          "summary": "pip、uv 及 conda 下载留存的 wheel/tarball 安装包缓存",
+          "why_large": "PyTorch / CUDA 等 AI 依赖单包就达数 GB，缓存常吃掉 10~40 GB。",
+          "side_effect": "清理不影响已安装的虚拟环境，仅下次重新安装新包时重新下载。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Python Package Caches (pip / uv / conda)",
+          "summary": "Downloaded wheel and tarball caches from pip, uv, and conda",
+          "why_large": "Large ML wheels like PyTorch/CUDA routinely consume 10–40 GB.",
+          "side_effect": "Installed environments stay intact; future installs will re-download packages.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\pip\\cache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\uv\\cache", "mode": "directory_contents" },
+        { "path": "%USERPROFILE%\\.conda\\pkgs", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["python", "uv"],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 20971520
+    },
+    {
+      "id": "dev.jvm_pkg_cache",
+      "category": "developer",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Java / Gradle / Maven 依赖缓存",
+          "summary": ".gradle/caches 与 .m2/repository 中的依赖 jar 包与构建缓存",
+          "why_large": "多项目多版本 Spring/Android 依赖极易在 C 盘累积 5~30 GB。",
+          "side_effect": "清理后下次编译项目会重新从仓库拉取依赖（建议内网/离线环境先确认仓库可达，或将其迁往 D 盘）。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Java / Gradle / Maven Dependency Caches",
+          "summary": "Cached JARs and build artifacts in .gradle/caches and .m2/repository",
+          "why_large": "Multiple Java/Android projects commonly accumulate 5–30 GB on C:.",
+          "side_effect": "Next build will re-download dependencies; ensure repository access or migrate GRADLE_USER_HOME to D:.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\.gradle\\caches", "mode": "directory_contents" },
+        { "path": "%USERPROFILE%\\.m2\\repository", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["java", "idea64"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 52428800
+    },
+    {
+      "id": "dev.rust_go_dotnet_cache",
+      "category": "developer",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Rust / Go / .NET 包缓存 (Cargo / Go Mod / NuGet)",
+          "summary": "Cargo registry、Go module 下载缓存与 NuGet 全局包缓存",
+          "why_large": "长期编译多语言项目常在用户目录积累数 GB 依赖包。",
+          "side_effect": "清理后下次构建时会自动重新下载所需依赖包。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Rust / Go / .NET Package Caches",
+          "summary": "Cargo registry cache, Go module cache, and NuGet packages",
+          "why_large": "Multi-language builds routinely accumulate several GBs under your home folder.",
+          "side_effect": "Needed crates/modules/packages will be re-downloaded on next build.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\.cargo\\registry\\cache", "mode": "directory_contents" },
+        { "path": "%USERPROFILE%\\.nuget\\packages", "mode": "directory_contents" },
+        { "path": "%USERPROFILE%\\go\\pkg\\mod\\cache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["cargo", "go", "dotnet"],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 20971520
+    },
+    {
+      "id": "dev.wsl_docker_vhdx_guided",
+      "category": "developer",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "Docker Desktop & WSL2 虚拟磁盘 (*.vhdx)",
+          "summary": "Linux 子系统与 Docker 虚拟磁盘文件（删完容器后文件不会自动缩小！）",
+          "why_large": "虚拟磁盘只增不减，即使容器和镜像已经清理，ext4.vhdx / docker_data.vhdx 仍可能霸占 20~100+ GB。",
+          "side_effect": "严禁直接删除 .vhdx（会清空全部 WSL 环境与容器），请按步骤先压缩瘦身或迁移至 D 盘。",
+          "guide_steps": [
+            "先在 Docker / WSL 内清理无用镜像：docker system prune -a",
+            "在终端运行 wsl --shutdown 彻底关闭 WSL",
+            "使用管理员 PowerShell 运行 Optimize-VHD -Path '<路径>' -Mode Full（或通过 diskpart compact vdisk）回收空闲空间",
+            "或在 Docker Desktop Settings → Resources → Disk image location 直接改到 D 盘"
+          ]
+        },
+        "en-US": {
+          "name": "Docker Desktop & WSL2 Virtual Disks (*.vhdx)",
+          "summary": "WSL2 & Docker virtual disk images (do not auto-shrink after deleting containers!)",
+          "why_large": "VHDX files expand dynamically but never shrink automatically, often holding 20–100+ GB.",
+          "side_effect": "Never delete .vhdx files directly. Compact them or relocate to D: drive instead.",
+          "guide_steps": [
+            "Prune unused images inside Docker: docker system prune -a",
+            "Run wsl --shutdown to stop all WSL instances",
+            "Compact the VHDX via elevated Optimize-VHD or diskpart compact vdisk",
+            "Or relocate Docker's disk image location to D: in Docker Desktop Settings → Resources"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Docker\\wsl", "mode": "directory_self" },
+        { "path": "%LOCALAPPDATA%\\Packages\\*\\LocalState\\ext4.vhdx", "mode": "glob_files" }
+      ],
+      "analyzer": "wsl_docker_vhdx",
+      "preflight": {},
+      "min_display_bytes": 104857600
+    },
+    {
+      "id": "dev.local_ai_models_guided",
+      "category": "developer",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "本地 AI 大模型权重 (Ollama / HuggingFace / ModelScope)",
+          "summary": "下载在 C 盘的本地大模型权重文件（不自动删，强烈建议迁往 D 盘）",
+          "why_large": "单个 7B~70B 模型即可占用 4~40 GB，下载几个模型就能瞬间塞满 C 盘。",
+          "side_effect": "大模型重新下载成本极高，建议通过环境变量将目录迁至 D 盘。",
+          "guide_steps": [
+            "Ollama 迁移：设置用户环境变量 OLLAMA_MODELS=D:\\AI\\ollama\\models，然后将现有模型移过去并重启 Ollama",
+            "HuggingFace 迁移：设置用户环境变量 HF_HOME=D:\\AI\\huggingface",
+            "ModelScope 迁移：设置用户环境变量 MODELSCOPE_CACHE=D:\\AI\\modelscope"
+          ]
+        },
+        "en-US": {
+          "name": "Local AI Model Weights (Ollama / HuggingFace / ModelScope)",
+          "summary": "Large local LLM weights on C: — never auto-deleted; migrate to D: drive instead",
+          "why_large": "A single 7B–70B model takes 4–40 GB and quickly exhausts C: drive.",
+          "side_effect": "Re-downloading large weights is slow; move the folder and point env vars to D:.",
+          "guide_steps": [
+            "Ollama: set user env var OLLAMA_MODELS=D:\\AI\\ollama\\models and move existing files",
+            "HuggingFace: set user env var HF_HOME=D:\\AI\\huggingface",
+            "ModelScope: set user env var MODELSCOPE_CACHE=D:\\AI\\modelscope"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\.ollama\\models", "mode": "directory_self" },
+        { "path": "%USERPROFILE%\\.cache\\huggingface", "mode": "directory_self" },
+        { "path": "%USERPROFILE%\\.cache\\modelscope", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 104857600
+    },
+    {
+      "id": "dev.android_avd_guided",
+      "category": "developer",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "Android 模拟器镜像 (AVD)",
+          "summary": "Android Virtual Device 虚拟设备磁盘镜像，每个常占 5~15 GB",
+          "why_large": "Android Studio 默认在 C 盘用户目录创建 AVD 镜像，多个模拟器极易占满空间。",
+          "side_effect": "建议在 Android Studio Device Manager 中清理，或通过 ANDROID_AVD_HOME 迁至 D 盘。",
+          "guide_steps": [
+            "打开 Android Studio → Device Manager 删除不再使用的模拟器",
+            "设置环境变量 ANDROID_AVD_HOME=D:\\Android\\avd 将后续模拟器改存 D 盘"
+          ]
+        },
+        "en-US": {
+          "name": "Android Emulator Images (AVD)",
+          "summary": "Android Virtual Device disk images (5–15 GB each)",
+          "why_large": "Android Studio stores AVDs under C:\\Users by default.",
+          "side_effect": "Manage via Android Studio Device Manager or relocate with ANDROID_AVD_HOME.",
+          "guide_steps": [
+            "Remove unused devices in Android Studio → Device Manager",
+            "Set ANDROID_AVD_HOME=D:\\Android\\avd to store future AVDs on D:"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\.android\\avd", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 104857600
+    }
+  ]
+}

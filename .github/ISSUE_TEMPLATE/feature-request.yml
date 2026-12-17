@@ -1,0 +1,24 @@
+name: "功能建议 / Feature Request"
+description: "提出新的优化思路或功能需求"
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "遇到的痛点场景"
+      placeholder: "例如：遇到某类占空间的目录不知道怎么安全处理..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: "期望的交互或解决方案"
+      placeholder: "描述你期望 DiskWise 怎么安全地解决这个问题"
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: "潜在风险或注意事项（可选）"
+      placeholder: "是否涉及需要保留的个人数据、管理员权限或软件重启等"

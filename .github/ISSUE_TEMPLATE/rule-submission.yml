@@ -1,0 +1,36 @@
+name: 提交软件缓存识别规则 / Rule Submission
+description: 为 DiskWise 社区规则库建议新的软件缓存、安装包或迁移指引规则
+title: "[Rule] "
+labels: ["rule-submission"]
+body:
+  - type: input
+    id: app_name
+    attributes:
+      label: 软件名称 / Application Name
+      placeholder: 例如：剪映 / JetBrains / Steam
+    validations:
+      required: true
+  - type: textarea
+    id: paths
+    attributes:
+      label: 占空间的目录路径 / Target Paths
+      description: 请尽量使用 Windows 环境变量（%LOCALAPPDATA%、%APPDATA%、%USERPROFILE% 等）
+      placeholder: "%LOCALAPPDATA%\\ExampleApp\\Cache"
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: 建议安全等级 / Suggested Safety Tier
+      options:
+        - "🟢 safe（放心直清：纯缓存或历史升级包，无副作用）"
+        - "🟡 rebuildable（重建型清理：需提示重新生成缓存/索引）"
+        - "🟠 guided（引导/迁移：含个人数据或草稿，禁止直删）"
+        - "🔴 protected（系统/数据红线：仅科普展示）"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 占用说明、进程名与潜在副作用 / Details & Pre-flight Notes
+      placeholder: 典型体积多大？清理前需要关闭哪些进程？删除后有什么影响？

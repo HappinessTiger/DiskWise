@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "pack_id": "windows-system",
+  "rules": [
+    {
+      "id": "win.temp_user",
+      "category": "windows_system",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "当前用户临时文件 (%TEMP%)",
+          "summary": "软件安装解压、日常运行遗留的临时文件（含 Java/Netty/RocksDB 泄露文件）",
+          "why_large": "安装程序和部分应用异常退出时不会主动回收临时文件，日积月累可达数 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "User Temporary Files (%TEMP%)",
+          "summary": "Temporary files left by installers and daily apps (including leaked Java/native libs)",
+          "why_large": "Installers and apps often leave unpacked temporary artifacts behind after closing or crashing.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%TEMP%", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 20,
+        "require_admin": false
+      },
+      "min_display_bytes": 1048576
+    },
+    {
+      "id": "win.user_crash_dumps",
+      "category": "windows_system",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "应用程序崩溃转储 (CrashDumps)",
+          "summary": "桌面软件异常崩溃时生成的 .dmp 诊断内存快照",
+          "why_large": "大型程序或游戏单次闪退就可能写出数百 MB 至数 GB 的转储文件。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Application Crash Dumps",
+          "summary": "Memory dump (.dmp) files generated when desktop apps crash",
+          "why_large": "A single crash of a large app or game can write hundreds of MBs to several GBs.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\CrashDumps", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 1048576
+    },
+    {
+      "id": "win.temp_system",
+      "category": "windows_system",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Windows 系统临时目录",
+          "summary": "系统服务、驱动安装程序写入 C:\\Windows\\Temp 的临时文件",
+          "why_large": "部分系统更新或驱动安装失败后会在该目录留下大体积临时日志与安装包。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows System Temp",
+          "summary": "Temporary files written to C:\\Windows\\Temp by system services and installers",
+          "why_large": "Failed driver setups or system services can leave large temporary logs and payloads here.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%WINDIR%\\Temp", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 20,
+        "require_admin": true
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "win.system_crash_dumps",
+      "category": "windows_system",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "系统蓝屏转储文件 (MEMORY.DMP / Minidump)",
+          "summary": "Windows 发生蓝屏（BSOD）时保存的内核内存转储文件",
+          "why_large": "完整内核转储 MEMORY.DMP 单个文件通常可达 1~16 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows BSOD Crash Dumps",
+          "summary": "Kernel memory dump files saved when Windows encounters a Blue Screen (BSOD)",
+          "why_large": "A single MEMORY.DMP file can easily consume 1 to 16 GB.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%WINDIR%\\MEMORY.DMP", "mode": "file" },
+        { "path": "%WINDIR%\\Minidump", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": true
+      },
+      "min_display_bytes": 1048576
+    },
+    {
+      "id": "win.delivery_optimization",
+      "category": "windows_system",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Windows 传递优化缓存",
+          "summary": "Windows 更新与微软商店 P2P 分发留存的旧下载块",
+          "why_large": "用于向局域网或互联网其他设备加速分发系统更新的缓存，清理不影响已安装更新。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows Delivery Optimization Cache",
+          "summary": "Cached update chunks stored for P2P Windows Update and Store distribution",
+          "why_large": "Used to share updates with other PCs; clearing it does not affect installed updates.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        {
+          "path": "%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache",
+          "mode": "directory_contents"
+        }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": true
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "win.wer_reports",
+      "category": "windows_system",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Windows 错误报告与崩溃归档 (WER)",
+          "summary": "系统与应用异常后留存的故障报告归档（ReportArchive / ReportQueue）",
+          "why_large": "软件频繁闪退或驱动异常时，WER 报告队列常堆积数百 MB 至数 GB 诊断包。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows Error Reporting Archives (WER)",
+          "summary": "Archived diagnostic crash reports in WER ReportArchive and ReportQueue",
+          "why_large": "Repeated app or driver crashes accumulate hundreds of MBs to several GBs of diagnostic archives.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue", "mode": "directory_contents" },
+        { "path": "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive", "mode": "directory_contents" },
+        { "path": "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "win.defender_scan_history",
+      "category": "windows_system",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Windows Defender 历史扫描记录",
+          "summary": "Windows 安全中心历次查杀留下的历史结果日志（不影响病毒库与隔离区）",
+          "why_large": "长期运行后历史扫描记录文件可能累积数百 MB 至数 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows Defender Scan History",
+          "summary": "Historical scan logs created by Windows Security (definitions and quarantine are untouched)",
+          "why_large": "Historical scan logs can grow to hundreds of MBs or several GBs over time.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%PROGRAMDATA%\\Microsoft\\Windows Defender\\Scans\\History", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 60,
+        "require_admin": true
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "win.inet_cache",
+      "category": "windows_system",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Windows 系统网络临时缓存 (INetCache)",
+          "summary": "Windows 内置网络组件、Office 预览与部分桌面软件产生的临时网页缓存",
+          "why_large": "部分使用系统 WinINet/WebView 组件的桌面应用会持续在此写入大体积缓存文件。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows System Web Cache (INetCache)",
+          "summary": "Temporary web and preview cache created by WinINet components and desktop apps",
+          "why_large": "Desktop apps using Windows networking components steadily accumulate cached files here.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache\\IE", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache\\Low\\IE", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache\\Content.Word", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "win.thumbnail_cache",
+      "category": "windows_system",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "资源管理器缩略图缓存 (thumbcache_*.db)",
+          "summary": "Windows 文件资源管理器为图片、视频和文档生成的本地缩略图索引库",
+          "why_large": "经常浏览大量高清照片、视频或设计素材时，缩略图数据库常膨胀至数百 MB ~ 数 GB。",
+          "side_effect": "清理后首次打开图库/视频目录时系统会自动重新生成预览缩略图；正在被资源管理器占用的热库会自动跳过。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "File Explorer Thumbnail Cache (thumbcache_*.db)",
+          "summary": "Local preview thumbnail databases generated by Windows File Explorer",
+          "why_large": "Browsing large photo and video libraries can grow thumbnail caches to hundreds of MBs or GBs.",
+          "side_effect": "Explorer automatically regenerates thumbnails on next visit; actively locked files are safely skipped.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db", "mode": "glob_files" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "win.update_download_cache",
+      "category": "windows_system",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Windows Update 更新下载缓存",
+          "summary": "SoftwareDistribution\\Download 中的历史系统补丁安装包",
+          "why_large": "大型累积更新或功能更新下载包常达 2~10 GB，安装或回滚后有时未自动释放。",
+          "side_effect": "若有尚未安装完成的更新，系统会在下次检查更新时重新下载；检测到待重启更新时将自动锁定。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows Update Download Cache",
+          "summary": "Downloaded Windows Update packages in SoftwareDistribution\\Download",
+          "why_large": "Cumulative and feature updates can take 2–10 GB and sometimes linger after install or rollback.",
+          "side_effect": "Pending updates will be re-downloaded next time Windows checks for updates. Locked automatically if a reboot is pending.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%WINDIR%\\SoftwareDistribution\\Download", "mode": "directory_contents" },
+        { "path": "%WINDIR%\\SoftwareDistribution\\Download.bak", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": true,
+        "check_reboot_pending": true
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "win.upgrade_remnants",
+      "category": "windows_system",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "Windows 系统大版本升级残骸 ($WINDOWS.~BT / Windows.old)",
+          "summary": "功能更新下载的隐藏升级映像或旧版 Windows 回滚备份",
+          "why_large": "一次大版本升级或失败回滚会遗留 5~30 GB 的隐藏安装目录。",
+          "side_effect": "清理 Windows.old 后将无法再通过系统设置一键回退到上一个 Windows 版本。",
+          "guide_steps": [
+            "按 Win+R 输入 cleanmgr 打开「磁盘清理」→ 选择 C 盘 → 点击「清理系统文件」",
+            "勾选「以前的 Windows 安装」和「临时 Windows 安装文件」后确定清理（官方最安全方式）",
+            "如果上方体检提示“等待重启安装”，请先重启电脑完成升级，切勿中途强删"
+          ]
+        },
+        "en-US": {
+          "name": "Windows Upgrade Remnants ($WINDOWS.~BT / Windows.old)",
+          "summary": "Hidden feature-upgrade staging folders or previous Windows installation backups",
+          "why_large": "Major upgrades or failed rollbacks frequently leave 5–30 GB of hidden folders on C:\\.",
+          "side_effect": "Removing Windows.old prevents rolling back to your previous Windows version.",
+          "guide_steps": [
+            "Press Win+R, run cleanmgr, select C:, and click 'Clean up system files'",
+            "Check 'Previous Windows installation(s)' and 'Temporary Windows installation files' and confirm",
+            "If preflight detects a pending reboot, restart Windows first before cleaning"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%SYSTEMDRIVE%\\$WINDOWS.~BT", "mode": "directory_self" },
+        { "path": "%SYSTEMDRIVE%\\$WINDOWS.~WS", "mode": "directory_self" },
+        { "path": "%SYSTEMDRIVE%\\Windows.old", "mode": "directory_self" }
+      ],
+      "analyzer": "windows_upgrade_remnants",
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 0,
+        "require_admin": true,
+        "check_reboot_pending": true
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "win.hiberfil",
+      "category": "windows_system",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "系统休眠文件 (hiberfil.sys)",
+          "summary": "用于 Windows「休眠」与「快速启动」的内存镜像保留文件",
+          "why_large": "体积通常为物理内存的 40%~100%，32 GB 内存电脑常占 12~32 GB。",
+          "side_effect": "关闭休眠后系统将失去休眠和快速启动功能（不影响普通睡眠与开关机）。",
+          "guide_steps": [
+            "以管理员身份打开终端（PowerShell 或 CMD）",
+            "完全关闭休眠释放全部空间：运行 powercfg /h off",
+            "或保留快速启动仅瘦身一半空间：运行 powercfg /h /type reduced"
+          ]
+        },
+        "en-US": {
+          "name": "Windows Hibernation File (hiberfil.sys)",
+          "summary": "Reserved disk image used for Windows Hibernate and Fast Startup",
+          "why_large": "Typically occupies 40%–100% of installed RAM (12–32 GB on a 32 GB RAM PC).",
+          "side_effect": "Disabling hibernation turns off Hibernate and Fast Startup (normal Sleep is unaffected).",
+          "guide_steps": [
+            "Open Terminal (PowerShell or CMD) as Administrator",
+            "To reclaim all space and disable hibernation: run powercfg /h off",
+            "Or keep Fast Startup while shrinking it: run powercfg /h /type reduced"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%SYSTEMDRIVE%\\hiberfil.sys", "mode": "file" }
+      ],
+      "analyzer": "hibernation_file",
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 0,
+        "require_admin": true
+      },
+      "min_display_bytes": 104857600
+    },
+    {
+      "id": "win.windowsapps_guided",
+      "category": "windows_system",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "微软商店与 Windows 预装应用目录 (WindowsApps)",
+          "summary": "存放所有微软商店 (MSIX/UWP) 应用与系统自带软件（如照片、画图、AI 桌面客户端、品牌控制中心等，并非仅限游戏）",
+          "why_large": "每台 Windows 11 电脑内置上百个商店组件包加上用户通过商店/MSIX 安装的软件，合计通常占用 5~20 GB。",
+          "side_effect": "该目录受 TrustedInstaller 保护，严禁手动直删文件夹；如需释放空间，请通过系统「安装的应用」卸载不用的软件或迁移到 D 盘。",
+          "guide_steps": [
+            "点击下方「打开系统“安装的应用”」按大小从高到低排序",
+            "对不再需要的商店应用点击「卸载」，或对支持迁移的应用点击「移动」至 D 盘",
+            "系统核心依赖包（如 VCLibs、照片、截图工具）建议保留，勿强删目录"
+          ]
+        },
+        "en-US": {
+          "name": "Microsoft Store & Built-in Windows Apps (WindowsApps)",
+          "summary": "Contains all Microsoft Store (MSIX/UWP) packages and built-in Windows apps (Photos, Paint, desktop clients, OEM tools — not only games)",
+          "why_large": "Windows 11 includes 100+ built-in app packages plus user-installed Store/MSIX apps, typically totaling 5–20 GB.",
+          "side_effect": "Protected by TrustedInstaller — never delete folders manually. Uninstall or move apps cleanly via Windows Settings.",
+          "guide_steps": [
+            "Click 'Open Installed Apps Settings' below and sort by size",
+            "Uninstall unused Store apps or click 'Move' to relocate supported apps to D:",
+            "Keep core system frameworks (VCLibs, Photos, Snipping Tool) intact"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%PROGRAMFILES%\\WindowsApps", "mode": "directory_self" }
+      ],
+      "analyzer": "windows_apps_top",
+      "preflight": {},
+      "min_display_bytes": 536870912
+    },
+    {
+      "id": "win.winsxs_redline",
+      "category": "windows_system",
+      "tier": "protected",
+      "i18n": {
+        "zh-CN": {
+          "name": "WinSxS 组件存储（系统红线，不可直删）",
+          "summary": "Windows 核心组件仓库，包含大量指向 System32 的 NTFS 硬链接",
+          "why_large": "表面体积可能高达 10~25 GB，但其中很大一部分是通过硬链接与系统文件共享空间的，并非真实重复占用。",
+          "side_effect": "严禁手动删除其中文件，否则系统将无法启动。如需安全瘦身，请使用官方管理员命令 Dism /Online /Cleanup-Image /StartComponentCleanup。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "WinSxS Component Store (Protected)",
+          "summary": "Core Windows component repository containing many NTFS hardlinks to System32",
+          "why_large": "Appears to use 10–25 GB, but much of it is shared via NTFS hardlinks rather than duplicated on disk.",
+          "side_effect": "Never delete files manually here. Use official Dism /Online /Cleanup-Image /StartComponentCleanup as Administrator to safely trim superseded updates.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%WINDIR%\\WinSxS", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 104857600
+    },
+    {
+      "id": "win.driverstore_redline",
+      "category": "windows_system",
+      "tier": "protected",
+      "i18n": {
+        "zh-CN": {
+          "name": "Windows 驱动仓库 (DriverStore，系统红线)",
+          "summary": "存放显卡、芯片组、网卡等硬件驱动的受保护系统仓库",
+          "why_large": "显卡驱动每次更新后可能保留旧版驱动副本，整体体积常见 5~15 GB。",
+          "side_effect": "严禁直接删除文件夹，否则可能导致黑屏、无声音或断网。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows DriverStore (Protected)",
+          "summary": "Protected OS repository storing GPU, chipset, and network drivers",
+          "why_large": "GPU driver updates can leave older driver packages behind, reaching 5–15 GB.",
+          "side_effect": "Never delete files directly here; it can break graphics, audio, or networking.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%WINDIR%\\System32\\DriverStore\\FileRepository", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 104857600
+    },
+    {
+      "id": "win.pagefile_redline",
+      "category": "windows_system",
+      "tier": "protected",
+      "i18n": {
+        "zh-CN": {
+          "name": "系统虚拟内存分页文件 (pagefile.sys / swapfile.sys)",
+          "summary": "Windows 内存不足时使用的虚拟内存交换文件",
+          "why_large": "随系统运行内存压力动态调整，常见 4~32 GB。",
+          "side_effect": "系统运行强依赖，严禁直接删文件；如需释放 C 盘空间，请前往左侧「迁移与瘦身 → 系统瘦身」将虚拟内存安全迁往 D 盘。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Windows Pagefile / Swapfile (Protected)",
+          "summary": "Virtual memory paging files managed by the Windows kernel",
+          "why_large": "Dynamically sized based on memory load, commonly 4–32 GB.",
+          "side_effect": "Locked by Windows and essential for stability; use 'Migration Toolbox → System Slimming' to safely relocate virtual memory to D: drive.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%SYSTEMDRIVE%\\pagefile.sys", "mode": "file" },
+        { "path": "%SYSTEMDRIVE%\\swapfile.sys", "mode": "file" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 104857600
+    }
+  ]
+}

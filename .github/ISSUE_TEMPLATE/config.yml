@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "安全漏洞私密上报 / Security Vulnerability"
+    url: https://github.com/HappinessTiger/DiskWise/security/advisories/new
+    about: "如发现路径红线绕过或高危数据风险，请通过私密安全通道上报"

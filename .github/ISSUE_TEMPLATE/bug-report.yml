@@ -1,0 +1,41 @@
+name: "Bug 报告 / Bug Report"
+description: "反馈程序崩溃、误识别、清理异常或界面问题"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！请尽量提供清晰复现步骤。**上传截图或日志前请注意遮挡个人用户名等隐私信息。**
+  - type: input
+    id: version
+    attributes:
+      label: "DiskWise 版本 & 系统版本"
+      placeholder: "例如：DiskWise v0.1.0 / Windows 11 24H2 (x64)"
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: "涉及的功能模块"
+      options:
+        - "空间总览 / 扫描引擎"
+        - "智能清理 / 体检与规则"
+        - "目录用途透视 / 大文件雷达"
+        - "AI 智能问诊"
+        - "迁移与瘦身（系统瘦身 / 开发者 / AppData / 个人文件夹 / C 盘扩容助手）"
+        - "其他"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "问题描述与复现步骤"
+      placeholder: "1. 打开哪个页面...\n2. 点击了什么按钮...\n3. 实际发生了什么（期望发生什么）..."
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "错误提示 / 脱敏日志（可选）"
+      placeholder: "可粘贴界面报错文案或脱敏后的审计日志片段"

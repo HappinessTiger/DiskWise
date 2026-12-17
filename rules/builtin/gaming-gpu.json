@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "pack_id": "gaming-gpu",
+  "rules": [
+    {
+      "id": "gpu.nvidia_installer_cache",
+      "category": "gaming_gpu",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "NVIDIA 显卡驱动历史安装包与解压残留",
+          "summary": "NVIDIA App / GeForce Experience 下载并解压留存的旧驱动安装包",
+          "why_large": "单次显卡驱动更新包约 700 MB~1.2 GB，历次更新常堆积 2~8 GB。DiskWise 会自动比对当前已装驱动版本号确保安全。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "NVIDIA Driver Installer & Unpack Cache",
+          "summary": "Old driver installers and unpacked payloads left by NVIDIA App / GeForce Experience",
+          "why_large": "Each driver package is ~700 MB–1.2 GB and accumulates to 2–8 GB. DiskWise verifies your installed GPU driver version first.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%PROGRAMDATA%\\NVIDIA Corporation\\NVIDIA App\\UpdateFramework\\ota-artifacts", "mode": "directory_contents" },
+        { "path": "%PROGRAMDATA%\\NVIDIA Corporation\\Downloader", "mode": "directory_contents" },
+        { "path": "%SYSTEMDRIVE%\\NVIDIA", "mode": "directory_contents" }
+      ],
+      "analyzer": "nvidia_driver_packages",
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": false,
+        "check_gpu_driver_version": true
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "gpu.amd_installer_cache",
+      "category": "gaming_gpu",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "AMD 显卡驱动解压安装包 (C:\\AMD)",
+          "summary": "AMD 驱动安装程序解压到 C:\\AMD 的历史安装文件",
+          "why_large": "驱动装完后此解压目录不再需要，往往占 1~6 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "AMD Driver Unpack Folder (C:\\AMD)",
+          "summary": "Extracted AMD driver installer files left at C:\\AMD after setup",
+          "why_large": "No longer needed once installation finishes; often occupies 1–6 GB.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%SYSTEMDRIVE%\\AMD", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 60,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "gpu.shader_caches",
+      "category": "gaming_gpu",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "显卡与 DirectX 着色器缓存 (Shader Cache)",
+          "summary": "NVIDIA / AMD / DirectX 编译缓存的 3D 游戏着色器",
+          "why_large": "游玩多款 3A 大作后，旧版驱动和游戏的着色器缓存可能累积数 GB。",
+          "side_effect": "清理后下次启动游戏需要重新编译着色器，前几分钟可能出现短暂加载或掉帧。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "GPU & DirectX Shader Caches",
+          "summary": "Compiled 3D game shaders cached by NVIDIA, AMD, and DirectX",
+          "why_large": "Playing multiple AAA games accumulates several GBs of shader caches.",
+          "side_effect": "Games will recompile shaders on next launch, which may cause brief loading or stuttering.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\AppData\\LocalLow\\NVIDIA\\PerDriverVersion", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\NVIDIA\\DXCache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\NVIDIA\\GLCache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\AMD\\DxCache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\Intel\\ShaderCache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\Microsoft\\DirectX Shader Cache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\D3DSCache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 20971520
+    },
+    {
+      "id": "gpu.nvidia_debug_logs",
+      "category": "gaming_gpu",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "NVIDIA 组件诊断日志与界面缓存",
+          "summary": "NVIDIA App / GeForce Experience 遗留的 debug.log 日志及内嵌网页缓存",
+          "why_large": "部分驱动版本存在日志持续追加 bug，单个 debug.log 甚至可膨胀至数百 MB 或数 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "NVIDIA Diagnostic Logs & UI Cache",
+          "summary": "Accumulated debug.log files and CefCache left by NVIDIA App / GeForce Experience",
+          "why_large": "Some driver versions continuously append to debug.log until it grows to hundreds of MBs or GBs.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%PROGRAMDATA%\\NVIDIA Corporation\\*\\debug.log", "mode": "glob_files" },
+        { "path": "%PROGRAMDATA%\\NVIDIA Corporation\\*\\*\\debug.log", "mode": "glob_files" },
+        { "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\*\\debug.log", "mode": "glob_files" },
+        { "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\*\\*\\debug.log", "mode": "glob_files" },
+        { "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\NVIDIA App\\CefCache\\Cache\\Cache_Data", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\NVIDIA GeForce Experience\\CefCache\\Cache\\Cache_Data", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "gaming.steam_download_cache",
+      "category": "gaming_gpu",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Steam 网页与分发缓存",
+          "summary": "Steam 客户端 httpcache 与 depotcache 缓存（不动游戏本体与存档）",
+          "why_large": "商店浏览记录与下载缓存会随时间累积数百 MB 至数 GB。",
+          "side_effect": "清理不影响任何已安装游戏和云存档，仅重新加载商店缓存。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Steam Web & Depot Cache",
+          "summary": "Steam httpcache and depotcache (installed games and saves are untouched)",
+          "why_large": "Store browsing and download metadata caches grow over time.",
+          "side_effect": "Does not affect installed games or saves.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%PROGRAMFILES(X86)%\\Steam\\appcache\\httpcache", "mode": "directory_contents" },
+        { "path": "%PROGRAMFILES(X86)%\\Steam\\depotcache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["steam"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "gaming.xbox_games_guided",
+      "category": "gaming_gpu",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "Xbox 游戏安装目录 (C:\\XboxGames)",
+          "summary": "通过 Xbox App / PC Game Pass 安装在 C 盘的游戏本体",
+          "why_large": "一款大型 XGP 游戏动辄 50~150 GB，默认常装在 C 盘。",
+          "side_effect": "禁止直接删文件夹，请通过 Xbox App 或系统「设置 → 应用」移动至 D 盘或卸载。",
+          "guide_steps": [
+            "打开 Xbox App → 设置 → 常规 → 游戏安装选项，将默认驱动器改为 D 盘",
+            "或在 Windows「设置」→「应用」→「安装的应用」中找到对应游戏点击「移动」至 D 盘"
+          ]
+        },
+        "en-US": {
+          "name": "Xbox Games Folder (C:\\XboxGames)",
+          "summary": "PC Game Pass / Xbox App games installed on C:",
+          "why_large": "A single Game Pass title can take 50–150 GB on C:.",
+          "side_effect": "Never delete directly; move or uninstall via Xbox App or Windows Settings.",
+          "guide_steps": [
+            "Open Xbox App → Settings → General and change the default install drive to D:",
+            "Or move existing titles via Windows Settings → Apps → Installed apps"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%SYSTEMDRIVE%\\XboxGames", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 536870912
+    }
+  ]
+}

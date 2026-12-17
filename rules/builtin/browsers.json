@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "pack_id": "browsers",
+  "rules": [
+    {
+      "id": "browser.chrome_updater_cache",
+      "category": "browser",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Chrome 更新与组件分发缓存 (crx_cache)",
+          "summary": "GoogleUpdater 与组件更新留存的 CRX 离线包缓存",
+          "why_large": "Chrome 自动更新浏览器与内置组件时会留存多版压缩缓存包。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Chrome Updater & Component Cache (crx_cache)",
+          "summary": "Cached CRX component packages left by GoogleUpdater",
+          "why_large": "Background component updates leave older CRX archives behind.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Google\\GoogleUpdater\\crx_cache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\component_crx_cache", "mode": "directory_contents" },
+        { "path": "%PROGRAMFILES(X86)%\\Google\\GoogleUpdater\\crx_cache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["chrome"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "browser.chrome_web_cache",
+      "category": "browser",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Chrome 网页与 GPU 缓存",
+          "summary": "仅清理 Cache_Data / Code Cache / GPUCache，绝不触碰书签、密码与登录态",
+          "why_large": "浏览图片、脚本与视频流产生的纯缓存，日积月累可达 1~5 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Chrome Web & GPU Cache",
+          "summary": "Cleans Cache_Data / Code Cache / GPUCache only — bookmarks, passwords, and logins are untouched",
+          "why_large": "Cached web images, scripts, and GPU shaders typically accumulate 1–5 GB.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache\\Cache_Data", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\GrShaderCache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["chrome"],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "browser.edge_web_cache",
+      "category": "browser",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Microsoft Edge 网页、组件与 GPU 缓存",
+          "summary": "仅清理 Edge 缓存子目录与 component_crx_cache，不影响书签与账号登录",
+          "why_large": "Edge 日常网页与内置组件更新缓存常达 1~4 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Microsoft Edge Web & Component Cache",
+          "summary": "Cleans Edge cache subdirectories only — bookmarks, passwords, and logins are untouched",
+          "why_large": "Daily web and component caches routinely reach 1–4 GB.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache\\Cache_Data", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache", "mode": "glob_dirs" },
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\component_crx_cache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["msedge"],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "browser.firefox_cache",
+      "category": "browser",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Firefox 浏览器网页缓存 (cache2)",
+          "summary": "仅清理 Firefox 临时网页缓存目录，不影响配置、扩展和书签",
+          "why_large": "Firefox 长期使用会积累数百 MB 至数 GB 的离线网页资源缓存。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Firefox Web Cache (cache2)",
+          "summary": "Cleans Firefox web cache only — profiles, extensions, and bookmarks are preserved",
+          "why_large": "Web assets cached by Firefox often accumulate hundreds of MBs to several GBs.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2", "mode": "glob_dirs" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["firefox"],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "browser.chrome_ai_model",
+      "category": "browser",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Chrome 本地端侧 AI 模型 (OptGuideOnDeviceModel)",
+          "summary": "Chrome 悄悄下载的本地大模型权重文件（weights.bin 单个近 4 GB！）",
+          "why_large": "新版 Chrome 会在后台静默下载 Gemini Nano 端侧模型用于实验性 AI 功能，单文件即可占用约 4 GB。",
+          "side_effect": "清理后若浏览器开启了端侧 AI 功能，Chrome 可能会在后台择机重新下载；不使用该功能可安全释放。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Chrome On-Device AI Model (OptGuideOnDeviceModel)",
+          "summary": "Local AI model weights silently downloaded by Chrome (weights.bin alone is ~4 GB!)",
+          "why_large": "Modern Chrome downloads local Gemini Nano weights in the background (~4 GB).",
+          "side_effect": "Chrome may re-download it later if on-device AI features remain enabled.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\OptGuideOnDeviceModel", "mode": "directory_contents" }
+      ],
+      "analyzer": "browser_ai_models",
+      "preflight": {
+        "processes": ["chrome"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 52428800
+    },
+    {
+      "id": "browser.edge_ai_model",
+      "category": "browser",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Edge 本地端侧 AI 模型组件",
+          "summary": "Microsoft Edge 在后台下载的本地端侧推理模型权重",
+          "why_large": "Edge 内置端侧模型文件常占用 2~4 GB C 盘空间。",
+          "side_effect": "清理后若继续使用 Edge 本地 AI 功能，浏览器会在需要时重新下载。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Edge On-Device AI Model",
+          "summary": "Local inference model weights downloaded by Microsoft Edge",
+          "why_large": "On-device AI model files typically consume 2–4 GB on C:.",
+          "side_effect": "Edge will re-download the weights if local AI features are triggered again.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\OptGuideOnDeviceModel", "mode": "directory_contents" }
+      ],
+      "analyzer": "browser_ai_models",
+      "preflight": {
+        "processes": ["msedge"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 52428800
+    },
+    {
+      "id": "browser.fingerprint_browsers_guided",
+      "category": "browser",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "指纹浏览器本地环境数据 (AdsPower / BitBrowser / HubStudio)",
+          "summary": "存放多账号独立浏览器环境（Profile）的完整本地副本；注意其中的 cache 目录含本地 Cookie 与登录态，严禁直接整目录删除",
+          "why_large": "每个指纹环境都是一份独立的浏览器配置与缓存，几十上百个环境轻松占用 20~100+ GB。",
+          "side_effect": "直接硬删整个 cache 目录可能导致未云同步的账号登录态丢失或触发平台风控验证，请务必优先在客户端内按需清理。",
+          "guide_steps": [
+            "若仍在使用 AdsPower：打开客户端 → 设置 → 缓存管理 / 清理本地缓存 → 仅勾选「清理已删除环境残留」和纯网页缓存",
+            "若仍在使用 BitBrowser / HubStudio：在软件设置中清理已删除窗口的本地缓存",
+            "若已彻底卸载不再使用该软件：确认无需保留环境数据后，可点击「打开目录」手动移除整个目录释放数十 GB"
+          ]
+        },
+        "en-US": {
+          "name": "Fingerprint Browser Profile Data (AdsPower / BitBrowser / HubStudio)",
+          "summary": "Local browser profile copies — WARNING: folders named 'cache' here also hold local cookies & session state; direct deletion is blocked",
+          "why_large": "Each isolated profile stores a full browser copy; dozens of profiles easily grow to 20–100+ GB.",
+          "side_effect": "Blindly deleting the entire cache directory may wipe unsynced logins or trigger account security checks.",
+          "guide_steps": [
+            "If still using AdsPower: open Settings → Cache Management and clean only deleted-profile leftovers",
+            "If still using BitBrowser / HubStudio: clean unused profile caches inside the client settings",
+            "If completely uninstalled and unused: open the folder and remove the root directory manually"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%TARGETDRIVE%\\.ADSPOWER_GLOBAL", "mode": "directory_self" },
+        { "path": "%USERPROFILE%\\.ADSPOWER_GLOBAL", "mode": "directory_self" },
+        { "path": "%APPDATA%\\adspower_global", "mode": "directory_self" },
+        { "path": "%LOCALAPPDATA%\\BitBrowser", "mode": "directory_self" },
+        { "path": "%APPDATA%\\BitBrowser", "mode": "directory_self" },
+        { "path": "%LOCALAPPDATA%\\HubStudio", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 104857600
+    },
+    {
+      "id": "browser.profile_redline",
+      "category": "browser",
+      "tier": "protected",
+      "i18n": {
+        "zh-CN": {
+          "name": "浏览器用户配置目录 (User Data\\Default，红线保护)",
+          "summary": "保存着你的书签、密码、Cookie、历史记录和已装插件",
+          "why_large": "IndexedDB 与插件离线存储可能使配置目录变大，但直接删会导致登录态与数据全丢。",
+          "side_effect": "DiskWise 底层红线写死保护，绝不删除此目录，仅针对内部的纯缓存子目录清理。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Browser User Profile Root (Protected)",
+          "summary": "Stores bookmarks, saved passwords, cookies, history, and extensions",
+          "why_large": "Site storage (IndexedDB) and extensions can grow over time, but deleting the root wipes your profile.",
+          "side_effect": "Hard-protected by DiskWise; only safe cache subfolders are ever cleaned.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default", "mode": "directory_self" },
+        { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\Default", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 524288000
+    }
+  ]
+}

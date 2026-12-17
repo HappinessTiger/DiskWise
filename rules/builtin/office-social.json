@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "pack_id": "office-social",
+  "rules": [
+    {
+      "id": "social.wxwork_upgrade",
+      "category": "office_social",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "企业微信历史升级安装包 (WXWork\\upgrade)",
+          "summary": "企业微信历次自动更新下载留存的离线升级镜像包",
+          "why_large": "每次升级会保留完整安装包，使用一年以上常膨胀到 2~5 GB，清理完全不影响聊天记录。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "WeCom Upgrade Packages (WXWork\\upgrade)",
+          "summary": "Historical offline installer images retained after WeCom auto-updates",
+          "why_large": "Each update keeps a full package; over time this easily reaches 2–5 GB. Chat history is untouched.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%APPDATA%\\Tencent\\WXWork\\upgrade", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\WXWork\\upgrade", "mode": "directory_contents" },
+        { "path": "%USERPROFILE%\\Documents\\WXWork\\upgrade", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["WXWork"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "social.tencent_logs_patches",
+      "category": "office_social",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "微信 / QQ / 微信输入法运行日志与补丁包",
+          "summary": "仅清理客户端诊断日志与已安装的历史补丁，绝不触碰聊天记录与文件",
+          "why_large": "长期在线办公软件会不断滚动写入运行日志与旧补丁文件。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "WeChat / QQ / WeType Logs & Old Patches",
+          "summary": "Diagnostic logs and old installer patches only — chat history and files are never touched",
+          "why_large": "Long-running IM clients continuously write diagnostic logs and patch files.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%PROGRAMDATA%\\Tencent\\WeType\\patch", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Tencent\\WeChat\\log", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Tencent\\QQ\\Logs", "mode": "directory_contents" },
+        { "path": "%USERPROFILE%\\Documents\\WXWork\\Global\\Log", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "app.electron_updaters",
+      "category": "office_social",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "桌面应用历史更新包 (*-updater)",
+          "summary": "各类 Electron/桌面软件在 AppData\\Local\\*-updater 遗留的旧版安装包",
+          "why_large": "诸如 Apifox、AdsPower、各类 AI 客户端等每次升级都会留存上百 MB 的安装程序，DiskWise 自动保护 24 小时内刚下载的 pending 待装更新。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Desktop App Old Updaters (*-updater)",
+          "summary": "Leftover installer packages inside AppData\\Local\\*-updater directories",
+          "why_large": "Electron desktop apps often leave hundreds of MBs of old installers behind. Pending updates downloaded within 24h are automatically preserved.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\*-updater", "mode": "glob_dirs" }
+      ],
+      "analyzer": "electron_updaters",
+      "preflight": {
+        "processes": [],
+        "hot_file_minutes": 1440,
+        "require_admin": false
+      },
+      "min_display_bytes": 5242880
+    },
+    {
+      "id": "office.ms_updates_cache",
+      "category": "office_social",
+      "tier": "safe",
+      "i18n": {
+        "zh-CN": {
+          "name": "Microsoft Office 更新下载缓存",
+          "summary": "Office 自动更新下载在本地的临时补丁包",
+          "why_large": "大型 Office 更新包常占用 1~3 GB。",
+          "side_effect": null,
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Microsoft Office Update Download Cache",
+          "summary": "Downloaded Office update payload cache",
+          "why_large": "Major Office update packages frequently take 1–3 GB.",
+          "side_effect": null,
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%PROGRAMFILES%\\Microsoft Office\\Updates\\Download", "mode": "directory_contents" },
+        { "path": "%PROGRAMFILES(X86)%\\Microsoft Office\\Updates\\Download", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["WINWORD", "EXCEL", "POWERPNT"],
+        "hot_file_minutes": 30,
+        "require_admin": true
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "office.wps_cache",
+      "category": "office_social",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "WPS Office 缓存与自动备份",
+          "summary": "WPS 本地临时缓存与历史文档备份副本",
+          "why_large": "长期编辑大型表格/PPT 会积累大量自动备份和插件缓存。",
+          "side_effect": "将清理 WPS 本地历史自动备份记录（不影响你手动保存在磁盘上的原始文档）。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "WPS Office Cache & Auto-Backup",
+          "summary": "WPS local cache and auto-backup copies",
+          "why_large": "Editing large documents accumulates local backup copies and addon caches.",
+          "side_effect": "Clears WPS auto-recovery backups (your saved documents remain untouched).",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\Kingsoft\\WPS Office\\cache", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\kingsoft\\office6\\backup", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["wps", "et", "wpp"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "media.jianying_cache",
+      "category": "office_social",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "剪映 / CapCut 渲染与素材缓存",
+          "summary": "剪辑视频时自动生成的代理文件、解码缓存和特效缓存（不动草稿工程）",
+          "why_large": "剪映默认把缓存放在 C 盘，剪辑几个高清视频就能轻松吃掉 20~80 GB。",
+          "side_effect": "再次打开旧草稿时，剪映会自动重新生成预览缓存（耗时几秒到一分钟），草稿本身完全保留。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "CapCut / JianyingPro Media Cache",
+          "summary": "Auto-generated render, proxy, and effect caches (project drafts are preserved)",
+          "why_large": "Default cache lives on C: drive and can grow to 20–80 GB after editing HD videos.",
+          "side_effect": "Reopening older projects will regenerate preview caches automatically; project drafts stay intact.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\JianyingPro\\User Data\\Cache", "mode": "directory_contents" },
+        { "path": "%LOCALAPPDATA%\\CapCut\\User Data\\Cache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["JianyingPro", "CapCut"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 20971520
+    },
+    {
+      "id": "media.adobe_cache",
+      "category": "office_social",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "Adobe (PR / AE / PS) 媒体缓存",
+          "summary": "Adobe Common 下的音频波形 (.pek) 与视频媒体索引缓存",
+          "why_large": "Adobe 默认把媒体缓存放在 C 盘 AppData，长期剪辑动辄占用数十 GB。",
+          "side_effect": "再次打开 PR/AE 工程时将重新为素材建立索引与波形，不影响工程文件与原始素材。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Adobe Media Cache (PR / AE / PS)",
+          "summary": "Media cache and audio peak files under Adobe Common",
+          "why_large": "Adobe defaults its media cache to C: AppData, easily consuming tens of GBs.",
+          "side_effect": "Premiere/After Effects will re-conform media when reopening existing projects.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%APPDATA%\\Adobe\\Common\\Media Cache", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Adobe\\Common\\Media Cache Files", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Adobe\\Common\\Peak Files", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["Adobe Premiere Pro", "AfterFX", "Photoshop"],
+        "hot_file_minutes": 30,
+        "require_admin": false
+      },
+      "min_display_bytes": 20971520
+    },
+    {
+      "id": "media.music_netdisk_cache",
+      "category": "office_social",
+      "tier": "rebuildable",
+      "i18n": {
+        "zh-CN": {
+          "name": "音乐与网盘客户端在线缓存",
+          "summary": "网易云音乐、QQ 音乐、百度网盘的在线播放/缩略图临时缓存",
+          "why_large": "高音质/无损音乐边听边存缓存，容易悄悄占掉数 GB。",
+          "side_effect": "清理后仅重新在线加载试听缓存，不影响你已下载的本地歌曲或网盘文件。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Music & Cloud Drive Streaming Caches",
+          "summary": "Streaming playback and thumbnail caches for NetEase Music, QQ Music, and Baidu Netdisk",
+          "why_large": "Lossless audio streaming caches quickly grow to several GBs.",
+          "side_effect": "Only streaming caches are cleared; downloaded songs and cloud files are unaffected.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\NetEase\\CloudMusic\\Cache", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\Tencent\\QQMusic\\Cache", "mode": "directory_contents" },
+        { "path": "%APPDATA%\\baidu\\BaiduNetdisk\\cache", "mode": "directory_contents" }
+      ],
+      "analyzer": null,
+      "preflight": {
+        "processes": ["cloudmusic", "QQMusic", "BaiduNetdisk"],
+        "hot_file_minutes": 15,
+        "require_admin": false
+      },
+      "min_display_bytes": 10485760
+    },
+    {
+      "id": "social.wechat_files_guided",
+      "category": "office_social",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "微信聊天数据与接收文件 (WeChat Files / xwechat_files)",
+          "summary": "包含所有聊天记录、图片、视频与工作文件，严禁外部直接删除",
+          "why_large": "微信默认把所有群聊图片、视频和文档保存在 C 盘「文档」目录下，常占 20~100+ GB。",
+          "side_effect": "为防止丢失重要聊天记录，DiskWise 禁止直接删此目录，请按指引在微信内安全清理或一键迁到 D 盘。",
+          "guide_steps": [
+            "打开微信电脑版 → 左下角菜单「≡」→「设置」→「文件管理」",
+            "点击「更改」将文件默认保存位置迁至 D 盘（微信会自动无损搬运现有数据）",
+            "或在「存储空间管理」中安全清理过期群聊视频与缓存"
+          ]
+        },
+        "en-US": {
+          "name": "WeChat Chat Data & Received Files",
+          "summary": "Contains chat history, images, videos, and received files — direct deletion is blocked",
+          "why_large": "WeChat stores all received media under C:\\Users\\...\\Documents by default (often 20–100+ GB).",
+          "side_effect": "Direct deletion is disabled to protect your chat history. Use WeChat's built-in storage manager to clean or move to D:.",
+          "guide_steps": [
+            "Open WeChat Desktop → Settings → File Management",
+            "Click 'Change' to migrate the data folder safely to D: drive",
+            "Or open Storage Management inside WeChat to trim cached media safely"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\Documents\\WeChat Files", "mode": "directory_self" },
+        { "path": "%USERPROFILE%\\Documents\\xwechat_files", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 52428800
+    },
+    {
+      "id": "social.wxwork_files_guided",
+      "category": "office_social",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "企业微信本地数据目录 (WXWork)",
+          "summary": "包含工作聊天记录与传输文件，建议在客户端内清理或改存 D 盘",
+          "why_large": "长期办公群传输文档、录屏与图片常占 10~60 GB。",
+          "side_effect": "禁止直接删除目录以免丢失工作文件，请在客户端设置中迁移。",
+          "guide_steps": [
+            "打开企业微信 → 设置 → 文档/文件管理",
+            "点击「更改」将文件存储目录迁至 D 盘，或在「存储空间」中按需清理缓存"
+          ]
+        },
+        "en-US": {
+          "name": "WeCom Local Data Folder (WXWork)",
+          "summary": "Work chat history and received files — manage or migrate inside WeCom",
+          "why_large": "Work attachments, screenshots, and videos often grow to 10–60 GB.",
+          "side_effect": "Direct deletion is disabled to protect work files.",
+          "guide_steps": [
+            "Open WeCom → Settings → File Management",
+            "Change the storage folder to D: drive or use Storage Management"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\Documents\\WXWork", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 52428800
+    },
+    {
+      "id": "social.qq_files_guided",
+      "category": "office_social",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "QQ / NTQQ 本地数据目录 (Tencent Files)",
+          "summary": "包含 QQ 聊天记录与群文件，请在 QQ 设置中清理或迁移目录",
+          "why_large": "群相册、接收文件和表情缓存常占用数 GB 至数十 GB。",
+          "side_effect": "禁止外部直删，避免丢失个人记录。",
+          "guide_steps": [
+            "打开 QQ → 设置 → 存储管理",
+            "将文件目录更改至 D 盘，并按需清理临时聊天图片/视频缓存"
+          ]
+        },
+        "en-US": {
+          "name": "QQ / NTQQ Local Data (Tencent Files)",
+          "summary": "Contains QQ chat logs and received files — manage inside QQ settings",
+          "why_large": "Group media and received files frequently occupy many GBs.",
+          "side_effect": "Direct deletion is blocked to prevent data loss.",
+          "guide_steps": [
+            "Open QQ → Settings → Storage Management",
+            "Move the file directory to D: drive and clean temporary media caches safely"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\Documents\\Tencent Files", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 52428800
+    },
+    {
+      "id": "media.jianying_drafts_guided",
+      "category": "office_social",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "剪映 / CapCut 草稿工程目录",
+          "summary": "保存着你的视频剪辑草稿，建议迁至 D 盘而非直接删除",
+          "why_large": "高清视频草稿与代理素材很容易突破 20~100 GB。",
+          "side_effect": "DiskWise 保护你的个人草稿不做自动删除，建议在剪映设置中更改草稿位置。",
+          "guide_steps": [
+            "打开剪映右上角「设置」→「全局设置」→「草稿位置」",
+            "修改为 D 盘目录，并手动清理已完成发布的旧草稿"
+          ]
+        },
+        "en-US": {
+          "name": "CapCut / JianyingPro Project Drafts",
+          "summary": "Your video editing project drafts — move to D: drive rather than deleting blindly",
+          "why_large": "HD video drafts and media can easily exceed 20–100 GB.",
+          "side_effect": "Protected from auto-deletion; adjust draft storage location in app settings.",
+          "guide_steps": [
+            "Open CapCut / JianyingPro → Settings → Global Settings → Draft Location",
+            "Point it to a folder on D: drive and remove finished projects inside the app"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%LOCALAPPDATA%\\JianyingPro\\User Data\\Projects", "mode": "directory_self" },
+        { "path": "%LOCALAPPDATA%\\CapCut\\User Data\\Projects", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 52428800
+    },
+    {
+      "id": "oem.driver_backups_guided",
+      "category": "office_social",
+      "tier": "guided",
+      "i18n": {
+        "zh-CN": {
+          "name": "品牌机出厂驱动备份 (eSupport / Drivers / SWSetup / Dell)",
+          "summary": "华硕、联想、惠普、戴尔等品牌机预装在 C 盘根目录的出厂驱动包",
+          "why_large": "整套出厂驱动安装包常占用 2~8 GB，平时不会运行，但重装系统时很管用。",
+          "side_effect": "不建议直接彻底删除，推荐剪切备份到 D 盘或 U 盘保存。",
+          "guide_steps": [
+            "点击下方「安全迁移到目标盘」，DiskWise 将自动多线程复制到 D 盘独立备份目录 → 校验文件数与体积完全一致 → 再安全移除 C 盘原目录",
+            "全程支持暂停与取消，绝不丢文件；以后重装系统时直接去 D 盘备份目录安装驱动即可"
+          ]
+        },
+        "en-US": {
+          "name": "OEM Factory Driver Backups (eSupport / Drivers / SWSetup / Dell)",
+          "summary": "Pre-installed hardware driver installers placed on C:\\ by ASUS, Lenovo, HP, or Dell",
+          "why_large": "Full factory driver sets often take 2–8 GB; idle day-to-day but handy after OS reinstall.",
+          "side_effect": "Moving to D: drive for backup is recommended over permanent deletion.",
+          "guide_steps": [
+            "Click 'Move Safely to Target Drive' below — DiskWise copies in parallel to D:, verifies file count & size, then removes the original C: copy",
+            "Supports pause & cancel with zero data loss; keep the D: backup handy for future OS reinstalls"
+          ]
+        }
+      },
+      "targets": [
+        { "path": "%SYSTEMDRIVE%\\eSupport", "mode": "directory_self" },
+        { "path": "%SYSTEMDRIVE%\\Drivers", "mode": "directory_self" },
+        { "path": "%SYSTEMDRIVE%\\SWSetup", "mode": "directory_self" },
+        { "path": "%SYSTEMDRIVE%\\Dell", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 52428800
+    },
+    {
+      "id": "user.shell_folders_redline",
+      "category": "office_social",
+      "tier": "protected",
+      "i18n": {
+        "zh-CN": {
+          "name": "个人常用文件夹（桌面 / 下载 / 文档 / 图片 / 视频）",
+          "summary": "你的个人核心数据目录（系统红线，绝不自动清理）",
+          "why_large": "如果这几个文件夹仍在 C 盘，浏览器下载、截图和个人视频会持续撑爆 C 盘。",
+          "side_effect": "严禁自动删除。如需无损迁到 D 盘，右键对应文件夹 →「属性」→「位置」→「移动」到 D 盘即可。",
+          "guide_steps": []
+        },
+        "en-US": {
+          "name": "Personal Folders (Desktop / Downloads / Documents / Pictures / Videos)",
+          "summary": "Your personal files — strictly protected and never auto-cleaned",
+          "why_large": "When left on C:, downloads, videos, and desktop files gradually fill up the system drive.",
+          "side_effect": "Never auto-deleted. To move safely to D:, right-click the folder → Properties → Location → Move.",
+          "guide_steps": []
+        }
+      },
+      "targets": [
+        { "path": "%USERPROFILE%\\Desktop", "mode": "directory_self" },
+        { "path": "%USERPROFILE%\\Downloads", "mode": "directory_self" },
+        { "path": "%USERPROFILE%\\Pictures", "mode": "directory_self" },
+        { "path": "%USERPROFILE%\\Videos", "mode": "directory_self" }
+      ],
+      "analyzer": null,
+      "preflight": {},
+      "min_display_bytes": 1073741824
+    }
+  ]
+}

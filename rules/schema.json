@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diskwise.dev/schemas/rule-pack.v1.json",
+  "title": "DiskWise Rule Pack",
+  "description": "Declarative cleanup and diagnostic rule definitions for DiskWise (明盘).",
+  "type": "object",
+  "required": ["schema_version", "pack_id", "rules"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "pack_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "tier", "i18n", "targets"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+\\.[a-z0-9_]+$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "windows_system",
+              "office_social",
+              "browser",
+              "gaming_gpu",
+              "developer"
+            ]
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["safe", "rebuildable", "guided", "protected"]
+          },
+          "i18n": {
+            "type": "object",
+            "required": ["zh-CN", "en-US"],
+            "additionalProperties": {
+              "type": "object",
+              "required": ["name", "summary", "why_large"],
+              "properties": {
+                "name": { "type": "string" },
+                "summary": { "type": "string" },
+                "why_large": { "type": "string" },
+                "side_effect": { "type": ["string", "null"] },
+                "guide_steps": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "mode"],
+              "properties": {
+                "path": { "type": "string" },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "directory_contents",
+                    "directory_self",
+                    "file",
+                    "glob_dirs",
+                    "glob_files"
+                  ]
+                }
+              }
+            }
+          },
+          "analyzer": {
+            "type": ["string", "null"],
+            "enum": [
+              null,
+              "windows_upgrade_remnants",
+              "nvidia_driver_packages",
+              "vscode_orphan_extensions",
+              "jetbrains_old_versions",
+              "electron_updaters",
+              "hibernation_file",
+              "browser_ai_models",
+              "wsl_docker_vhdx",
+              "windows_apps_top"
+            ]
+          },
+          "preflight": {
+            "type": "object",
+            "properties": {
+              "processes": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "hot_file_minutes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "require_admin": { "type": "boolean" },
+              "check_reboot_pending": { "type": "boolean" },
+              "check_gpu_driver_version": { "type": "boolean" }
+            }
+          },
+          "min_display_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}
